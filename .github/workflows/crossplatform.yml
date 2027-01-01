@@ -27,10 +27,10 @@ jobs:
         env:
           POSTGRES_PASSWORD: secret
         options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+          --health-cmd "pg_isready -h 127.0.0.1"
+          --health-interval 1s
+          --health-timeout 2s
+          --health-retries 30
         ports:
           - 5432:5432
       redis:
@@ -44,11 +44,6 @@ jobs:
 
       - name: build
         uses: ./.github/actions/build
-
-      - name: install locale stuff
-        run: |
-          sudo apt-get update
-          sudo apt-get --no-install-recommends install -y locales-all gettext
 
       - name: test
         env:

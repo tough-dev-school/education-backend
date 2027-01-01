@@ -1,7 +1,7 @@
 import operator
 from collections.abc import Iterable
 from functools import reduce
-from typing import Any
+from typing import Any, Self
 
 from django.db import models
 from django.db.models.base import ModelBase
@@ -15,11 +15,11 @@ __all__ = [
 
 
 class TestUtilsMixin:
-    def update(self: "models.Model", **kwargs: "Any") -> "models.Model":  # type: ignore[misc]
+    def update(self, **kwargs: Any) -> Self:
         for key, value in kwargs.items():
             setattr(self, key, value)
 
-        self.save(update_fields=kwargs.keys())
+        self.save(update_fields=kwargs.keys())  # type: ignore[attr-defined]
 
         return self
 

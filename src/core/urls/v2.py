@@ -1,6 +1,8 @@
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from core.api.healthchecks import HealthCheckView
+
 urlpatterns = [
     path("", include("apps.studying.urls")),
     path("", include("apps.notion.urls")),
@@ -12,7 +14,8 @@ urlpatterns = [
     path("lms/", include("apps.lms.urls")),
     path("orders/", include("apps.orders.urls")),
     path("users/", include("apps.users.urls")),
-    path("healthchecks/", include("django_healthchecks.urls")),
+    path("healthchecks/", HealthCheckView.as_view()),
+    path("healthchecks/db/", HealthCheckView.as_view()),
     path(
         "docs/schema/",
         SpectacularAPIView.as_view(api_version="v2"),

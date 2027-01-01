@@ -3,7 +3,7 @@ ARG PYTHON_VERSION=3.14
 #
 # Compile custom uwsgi, cuz debian's one is weird
 #
-FROM python:${PYTHON_VERSION}-slim-bookworm AS uwsgi-compile
+FROM python:${PYTHON_VERSION}-slim-trixie AS uwsgi-compile
 ENV _UWSGI_VERSION=2.0.31
 RUN apt-get update && apt-get --no-install-recommends install -y build-essential wget && rm -rf /var/lib/apt/lists/*
 RUN wget --progress=dot:giga -O uwsgi-${_UWSGI_VERSION}.tar.gz https://github.com/unbit/uwsgi/archive/${_UWSGI_VERSION}.tar.gz \
@@ -25,7 +25,7 @@ RUN uv export --no-dev -o /requirements.txt
 #
 # Base image with django dependecines
 #
-FROM python:${PYTHON_VERSION}-slim-bookworm AS base
+FROM python:${PYTHON_VERSION}-slim-trixie AS base
 
 ENV PYTHONUTF8=1
 ENV PYTHONUNBUFFERED=1
@@ -38,7 +38,7 @@ ENV STATIC_ROOT=/var/lib/django-static
 ENV CELERY_APP=core.celery
 
 RUN apt-get update \
-  && apt-get --no-install-recommends install -y gettext locales-all tzdata git wait-for-it wget \
+  && apt-get --no-install-recommends install -y locales-all tzdata git wait-for-it wget tini \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=uwsgi-compile /uwsgi /usr/local/bin/
@@ -72,19 +72,44 @@ USER nobody
 
 RUN echo "Built for ${RELEASE}"
 
+ENTRYPOINT ["tini", "--"]
+
 #
 # Web worker image
 #
 FROM base AS web
-HEALTHCHECK CMD ["sh", "-c", "wget -q -O /dev/null http://localhost:8000/api/v2/healthchecks/db/ --header \"Host: app.tough-dev.school\" || exit 1"]
-CMD ["sh", "-c", "./manage.py migrate && uwsgi --master --http :8000 --module core.wsgi --workers 2 --threads 2 --harakiri 25 --max-requests 1000 --buffer-size 8192 --log-x-forwarded-for --logformat '%(addr) - - [%(ltime)] \"%(method) %(uri) %(proto)\" %(status) %(size) \"%(referer)\" \"%(uagent)\"'"]
+HEALTHCHECK --interval=15s --timeout=15s --start-period=60s --retries=3 \
+  CMD ["wget", "--quiet", "--tries=1", "--output-document=/dev/null", "http://localhost:8000/api/v2/healthchecks/"]
+
+CMD ["sh", "-c", "./manage.py migrate \
+  && exec uwsgi \
+  --master \
+  --die-on-term \
+  --http=:8000 \
+  --module=core.wsgi \
+  --workers=4 \
+  --harakiri=25 \
+  --max-requests=1000 \
+  --buffer-size=32768 \
+  --log-x-forwarded-for \
+  --logformat '%(addr) - - [%(ltime)] \"%(method) %(uri) %(proto)\" %(status) %(size) \"%(referer)\" \"%(uagent)\"'"]
 
 #
 # Background processing image
 #
 FROM base AS worker
-HEALTHCHECK CMD ["sh", "-c", "celery -A ${CELERY_APP} inspect ping -d $QUEUE@$HOSTNAME"]
-CMD ["sh", "-c", "celery -A ${CELERY_APP} worker -Q $QUEUE -c ${CONCURENCY:-2} -n \"${QUEUE}@%h\" --max-tasks-per-child ${MAX_REQUESTS_PER_CHILD:-50} --time-limit ${TIME_LIMIT:-900} --soft-time-limit ${SOFT_TIME_LIMIT:-45}"]
+HEALTHCHECK --interval=60s --timeout=15s --start-period=60s --retries=3 \
+  CMD ["sh", "-c", "celery --app=${CELERY_APP} inspect ping --destination=${QUEUE:-celery}@$HOSTNAME"]
+
+CMD ["sh", "-c", "exec celery \
+  --app=${CELERY_APP} \
+  worker \
+  --queues=${QUEUE:-celery} \
+  --hostname=${QUEUE:-celery}@%h \
+  --concurrency=${CONCURRENCY:-2} \
+  --max-tasks-per-child=${MAX_REQUESTS_PER_CHILD:-50} \
+  --time-limit=${TIME_LIMIT:-900} \
+  --soft-time-limit=${SOFT_TIME_LIMIT:-45}"]
 
 #
 # Periodic scheduler image
@@ -96,4 +121,8 @@ RUN mkdir -p ${SCHEDULER_DB_PATH} && chown nobody ${SCHEDULER_DB_PATH}
 VOLUME ${SCHEDULER_DB_PATH}
 USER nobody
 HEALTHCHECK NONE
-CMD ["sh", "-c", "celery -A ${CELERY_APP} beat --pidfile=/tmp/celerybeat.pid --schedule=${SCHEDULER_DB_PATH}/celerybeat-schedule.db"]
+CMD ["sh", "-c", "exec celery \
+  --app=${CELERY_APP} \
+  beat \
+  --pidfile=/tmp/celerybeat.pid \
+  --schedule=${SCHEDULER_DB_PATH}/celerybeat-schedule.db"]

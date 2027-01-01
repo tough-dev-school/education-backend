@@ -1,4 +1,7 @@
 venv/
+.venv/
+.github/
+.claude/
 storage/
 .vscode/
 **/.env
@@ -8,3 +11,5 @@ tests/
 src/.mypy_cache/
 .pytest_cache/
 src/core/.env.ci
+**/__pycache__/
+**/*.py[cod]

@@ -24,7 +24,6 @@ include(
     "conf/debug_toolbar.py",
     "conf/email.py",
     "conf/features.py",
-    "conf/healthchecks.py",
     "conf/http.py",
     "conf/i18n.py",
     "conf/installed_apps.py",

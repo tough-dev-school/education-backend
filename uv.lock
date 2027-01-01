@@ -737,20 +737,6 @@ wheels = [
 ]
 
 [[package]]
-name = "django-healthchecks"
-version = "1.6.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "certifi" },
-    { name = "django" },
-    { name = "requests" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/99/bc/dfda75db6567e5819475160409c9b39386ec7b4cc522e993761a9403ed89/django_healthchecks-1.6.0.tar.gz", hash = "sha256:78ea78d6f52ac7a2e815af2d633f62cb23d4beec35db90ae2b97bbb6c2997e05", size = 13576, upload-time = "2026-10-27T06:44:53.338Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/69/17/070ad26dafc1a1c7f08f07aa7b0e930a72f264eae70272428da61829621c/django_healthchecks-1.6.0-py3-none-any.whl", hash = "sha256:270d03127552f5f8dc962305b5e04beb053b5cdc66e9b8f1688089f177494e0a", size = 11865, upload-time = "2026-10-27T06:44:52.164Z" },
-]
-
-[[package]]
 name = "django-ipware"
 version = "9.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -930,7 +916,6 @@ dependencies = [
     { name = "django-debug-toolbar" },
     { name = "django-environ" },
     { name = "django-filter" },
-    { name = "django-healthchecks" },
     { name = "django-ipware" },
     { name = "django-silk" },
     { name = "django-split-settings" },
@@ -945,8 +930,10 @@ dependencies = [
     { name = "geoip2fast" },
     { name = "httpx", extra = ["http2"] },
     { name = "jinja2" },
+    { name = "packaging" },
     { name = "pendulum" },
     { name = "pillow" },
+    { name = "polib" },
     { name = "psycopg", extra = ["binary"] },
     { name = "python-benedict" },
     { name = "pytrovich" },
@@ -978,7 +965,7 @@ dev = [
     { name = "pytest-mock" },
     { name = "pytest-randomly" },
     { name = "pytest-repeat" },
-    { name = "pytest-xdist" },
+    { name = "pytest-xdist", extra = ["psutil"] },
     { name = "requests-mock" },
     { name = "respx" },
     { name = "rope" },
@@ -990,6 +977,7 @@ dev = [
     { name = "types-freezegun" },
     { name = "types-markdown" },
     { name = "types-pillow" },
+    { name = "types-polib" },
     { name = "types-requests" },
     { name = "types-retry" },
     { name = "types-simplejson" },
@@ -1013,7 +1001,6 @@ requires-dist = [
     { name = "django-debug-toolbar", specifier = ">=9,<10" },
     { name = "django-environ", specifier = ">=0.14,<1" },
     { name = "django-filter", specifier = ">=26,<27" },
-    { name = "django-healthchecks", specifier = ">=1,<2" },
     { name = "django-ipware", specifier = ">=9,<10" },
     { name = "django-silk", specifier = ">=5,<6" },
     { name = "django-split-settings", specifier = ">=1,<2" },
@@ -1028,8 +1015,10 @@ requires-dist = [
     { name = "geoip2fast", specifier = ">=1,<2" },
     { name = "httpx", extras = ["http2"], specifier = ">=0.29,<1" },
     { name = "jinja2", specifier = ">=3,<4" },
+    { name = "packaging", specifier = ">=26" },
     { name = "pendulum", specifier = ">=3,<4" },
     { name = "pillow", specifier = ">=13,<14" },
+    { name = "polib", specifier = ">=1,<2" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3,<4" },
     { name = "python-benedict", specifier = ">=0.41,<1" },
     { name = "pytrovich", specifier = ">=0.2,<1" },
@@ -1061,7 +1050,7 @@ dev = [
     { name = "pytest-mock", specifier = ">=3,<4" },
     { name = "pytest-randomly", specifier = ">=5,<6" },
     { name = "pytest-repeat", specifier = ">=0.9,<1" },
-    { name = "pytest-xdist", specifier = ">=3,<4" },
+    { name = "pytest-xdist", extras = ["psutil"], specifier = ">=3,<4" },
     { name = "requests-mock", specifier = ">=1,<2" },
     { name = "respx", specifier = ">=0.23,<1" },
     { name = "rope", specifier = ">=1,<2" },
@@ -1073,6 +1062,7 @@ dev = [
     { name = "types-freezegun", specifier = ">=1,<2" },
     { name = "types-markdown", specifier = ">=3,<4" },
     { name = "types-pillow", specifier = ">=10,<11" },
+    { name = "types-polib", specifier = ">=1,<2" },
     { name = "types-requests", specifier = ">=2,<3" },
     { name = "types-retry", specifier = ">=0.9,<1" },
     { name = "types-simplejson", specifier = ">=4,<5" },
@@ -1656,6 +1646,15 @@ wheels = [
 ]
 
 [[package]]
+name = "polib"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/10/9a/79b1067d27e38ddf84fe7da6ec516f1743f31f752c6122193e7bce38bdbf/polib-1.2.0.tar.gz", hash = "sha256:f3ef94aefed6e183e342a8a269ae1fc4742ba193186ad76f175938621dbfc26b", size = 161658, upload-time = "2023-02-23T17:53:56.873Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6b/99/45bb1f9926efe370c6dbe324741c749658e44cb060124f28dad201202274/polib-1.2.0-py2.py3-none-any.whl", hash = "sha256:1c77ee1b81feb31df9bca258cbc58db1bbb32d10214b173882452c73af06d62d", size = 20634, upload-time = "2023-02-23T17:53:59.919Z" },
+]
+
+[[package]]
 name = "prompt-toolkit"
 version = "3.0.53"
 source = { registry = "https://pypi.org/simple" }
@@ -1997,6 +1996,11 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/c4/b3/4ffa3bf16345aa32a161d0cc68de837fb9a01824e37d855d6bedbe5ee57c/pytest_xdist-3.9.0.tar.gz", hash = "sha256:be6fc4abb8221993f209b7b10ff02a00c98c42b14cf891b917bd56910ac2d1c8", size = 95780, upload-time = "2026-12-11T10:54:03.92Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/65/9e/9993bf7c539a34201a31328348358bab41816f938a448eb59f25b31a2f73/pytest_xdist-3.9.0-py3-none-any.whl", hash = "sha256:e382b84c0dbd00d6183b03ca2e10a1f39778e0fadc9f36a50096417bbb577186", size = 48406, upload-time = "2026-12-11T10:54:02.553Z" },
+]
+
+[package.optional-dependencies]
+psutil = [
+    { name = "psutil" },
 ]
 
 [[package]]
@@ -2545,6 +2549,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/18/4a/4495264dddaa600d65d68bcedb64dcccf9d9da61adff51f7d2ffd8e4c9ce/types-Pillow-10.2.0.20240822.tar.gz", hash = "sha256:559fb52a2ef991c326e4a0d20accb3bb63a7ba8d40eb493e0ecb0310ba52f0d3", size = 35389, upload-time = "2024-08-22T02:32:48.15Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/66/23/e81a5354859831fcf54d488d33b80ba6133ea84f874a9c0ec40a4881e133/types_Pillow-10.2.0.20240822-py3-none-any.whl", hash = "sha256:d9dab025aba07aeb12fd50a6799d4eac52a9603488eca09d7662543983f16c5d", size = 54354, upload-time = "2024-08-22T02:32:46.664Z" },
+]
+
+[[package]]
+name = "types-polib"
+version = "1.2.0.20261229"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/a3/c351514eb2bab4ef81d5fb935996ae7c3cdfc5b74e06d4e70a41c4298b67/types_polib-1.2.0.20261229.tar.gz", hash = "sha256:ff49cc767d3cc06a2d1962dcbb45a71632ce9c9c53a943e7b8dab2ea75040432", size = 10119, upload-time = "2026-12-29T08:54:49.845Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e3/1c/0e7ea4c6601481ca651d8e7d4ab1bd504e43a04b0f044497a55cc34995d4/types_polib-1.2.0.20261229-py3-none-any.whl", hash = "sha256:b7cac017a51092a66cedd78645e09e7c692996ccdbc15c507f4b17dc66567ab5", size = 8814, upload-time = "2026-12-29T08:54:49.138Z" },
 ]
 
 [[package]]
