@@ -93,9 +93,6 @@ jobs:
       - name: Build
         uses: ./.github/actions/build
 
-      - name: Remove CI JWT keys
-        run: sed -i '/^JWT_/d' src/core/.env
-
       - name: Set up qemu
         uses: docker/setup-qemu-action@v4
 
