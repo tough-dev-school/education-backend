@@ -22,5 +22,12 @@ if not env("DEBUG") and SENTRY_DSN:
             LoggingIntegration(level=None, event_level=logging.ERROR),
         ],
         auto_session_tracking=False,
-        data_collection={"stack_frame_variables": {"mode": "denylist"}},
+        data_collection={  # credentials and personal data stay out of the events
+            "cookies": {"mode": "off"},
+            "database_query_data": False,
+            "http_bodies": [],
+            "queues": False,
+            "stack_frame_variables": False,
+            "user_info": False,
+        },
     )
