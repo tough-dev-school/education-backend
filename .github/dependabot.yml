@@ -6,9 +6,15 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     versioning-strategy: increase-if-necessary
     groups:
       python:
+        update-types: [minor, patch]
+      python-security:
+        applies-to: security-updates
         update-types: [minor, patch]
     ignore:  # security updates still come through
       - dependency-name: boto3*
@@ -26,6 +32,9 @@ updates:
       - /.github/actions/*
     schedule:
       interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -34,3 +43,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: wednesday
+    cooldown:
+      default-days: 7
