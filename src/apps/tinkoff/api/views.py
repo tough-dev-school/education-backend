@@ -16,12 +16,12 @@ class TinkoffPaymentNotificationsView(APIView):
     permission_classes = [AllowAny]  # validation is done later via supplied JSON
 
     def post(self, request: Request, *args: Any, **kwargs: dict[str, Any]) -> HttpResponse:
-        TinkoffNotificationsTokenValidator(payload=request.data)()
+        TinkoffNotificationsTokenValidator(payload=request.data)()  # type: ignore[arg-type]
 
         serializer = PaymentNotificationSerializer(
             data={
-                "OrderId": Order.objects.get(slug=request.data.pop("OrderId")).pk,
-                **request.data,
+                "OrderId": Order.objects.get(slug=request.data.pop("OrderId")).pk,  # type: ignore[arg-type]
+                **request.data,  # type: ignore[dict-item]
             }
         )
         serializer.is_valid(raise_exception=True)
@@ -39,8 +39,8 @@ class DolyameNotificationsView(APIView):
     def post(self, request: Request, *args: Any, **kwargs: dict[str, Any]) -> HttpResponse:
         serializer = DolyameNotificationSerializer(
             data={
-                "order": Order.objects.get(slug=request.data.pop("id")).pk,
-                **request.data,
+                "order": Order.objects.get(slug=request.data.pop("id")).pk,  # type: ignore[arg-type]
+                **request.data,  # type: ignore[dict-item]
             }
         )
         serializer.is_valid(raise_exception=True)

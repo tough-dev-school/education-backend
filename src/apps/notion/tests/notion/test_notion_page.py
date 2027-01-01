@@ -52,7 +52,7 @@ def get_page(notion):
 
 @pytest.fixture
 def get_blocks(get_page):
-    return lambda: get_page().blocks.ordered()
+    return lambda: get_page().blocks.ordered()  # noqa: PLW0108
 
 
 def test_ok(set_response, ok, get_blocks):

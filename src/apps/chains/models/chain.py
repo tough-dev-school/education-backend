@@ -6,16 +6,16 @@ from core.models import TimestampedModel, models
 
 class ChainQuerySet(QuerySet):
     def active(self) -> QuerySet["Chain"]:
-        return self.filter(
+        return self.filter(  # type: ignore[return-value]
             sending_is_active=True,
             archived=False,
         )
 
     def archived(self) -> QuerySet["Chain"]:
-        return self.filter(archived=True)
+        return self.filter(archived=True)  # type: ignore[return-value]
 
     def editable(self) -> QuerySet["Chain"]:
-        return self.filter(
+        return self.filter(  # type: ignore[return-value]
             sending_is_active=False,
             archived=False,
         ).select_related(

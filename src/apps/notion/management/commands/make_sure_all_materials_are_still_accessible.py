@@ -9,7 +9,7 @@ from apps.notion.types import NotionId
 
 
 def get_parent_ids(material: Material, tree: list[NotionId] | None = None) -> list[NotionId]:
-    tree = tree if tree else list()
+    tree = tree or list()
 
     parent_page_ids = PageLink.objects.filter(destination=material.page_id).values_list("source", flat=True)
 

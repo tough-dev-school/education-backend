@@ -13,14 +13,14 @@ from core.models import TimestampedModel, models
 
 class PromoCodeQuerySet(QuerySet):
     def active(self) -> QuerySet["PromoCode"]:
-        return self.filter(
+        return self.filter(  # type: ignore[return-value]
             active=True,
         ).filter(
             Q(expires__isnull=True) | Q(expires__gte=timezone.now()),
         )
 
     def with_order_count(self) -> QuerySet["PromoCode"]:
-        return self.annotate(
+        return self.annotate(  # type: ignore[return-value]
             order_count=Count(
                 Case(
                     When(order__paid__isnull=False, then=1),

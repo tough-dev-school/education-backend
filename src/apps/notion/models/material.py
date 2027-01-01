@@ -20,7 +20,7 @@ from core.models import TimestampedModel, models
 
 class MaterialQuerySet(QuerySet):
     def active(self) -> QuerySet["Material"]:
-        return self.filter(active=True)
+        return self.filter(active=True)  # type: ignore[return-value]
 
     def for_student(self, student: User) -> QuerySet["Material"]:
         available_course_ids = list(apps.get_model("studying.Study").objects.filter(student=student).values_list("course", flat=True))
@@ -54,7 +54,7 @@ class MaterialQuerySet(QuerySet):
 
     def get_by_page_id_or_slug(self, page_id_or_slug: str) -> Optional["Material"]:
         with contextlib.suppress(ValidationError):
-            return self.filter(
+            return self.filter(  # type: ignore[return-value]
                 Q(slug=page_id_or_slug) | Q(page_id=page_id_or_slug),
             ).first()
 

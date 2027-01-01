@@ -109,7 +109,7 @@ class AttachmentUploadView(generics.CreateAPIView):
     ),
     name="retrieve",
 )
-class AnswerViewSet(DisablePaginationWithQueryParamMixin, AppViewSet):
+class AnswerViewSet(DisablePaginationWithQueryParamMixin, AppViewSet):  # type: ignore[misc]
     """Answer CRUD"""
 
     queryset = Answer.objects.for_viewset()
@@ -131,8 +131,8 @@ class AnswerViewSet(DisablePaginationWithQueryParamMixin, AppViewSet):
 
         answer = AnswerCreator(
             question_slug=request.data.get("question"),  # type: ignore
-            parent_slug=request.data.get("parent"),
-            content=request.data.get("content", {}),
+            parent_slug=request.data.get("parent"),  # type: ignore[union-attr]
+            content=request.data.get("content", {}),  # type: ignore[union-attr]
         )()
 
         answer = self.get_queryset().get(pk=answer.pk)  # augment answer with annotations from .for_viewset() to display it properly
@@ -157,7 +157,7 @@ class AnswerViewSet(DisablePaginationWithQueryParamMixin, AppViewSet):
         answer = self.get_object()
         answer = AnswerUpdater(
             answer=self.get_object(),
-            content=request.data["content"],
+            content=request.data["content"],  # type: ignore[call-overload]
         )()
 
         Serializer = self.get_serializer_class(action="retrieve")

@@ -19,7 +19,7 @@ class OrderPaid(DirectCRMEvent):
                 "status": "finished",
                 "lines": [
                     {
-                        "productId": self.order.course.slug,  # type: ignore[attr-defined]
+                        "productId": self.order.course.slug,  # type: ignore[union-attr]
                         "quantity": 1,
                         "price": self.format_price(self.order.price),
                     }

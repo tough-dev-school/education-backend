@@ -3,9 +3,9 @@ from dataclasses import dataclass
 from anymail.exceptions import AnymailRequestsAPIError
 from anymail.message import AnymailMessage
 from django.conf import settings
-from django.core import mail
 from django.core.mail.backends.base import BaseEmailBackend
 from django.utils.functional import cached_property
+from django.utils.module_loading import import_string
 
 from apps.mailing import helpers
 from apps.mailing.configuration import get_configurations
@@ -45,25 +45,20 @@ class Owl(BaseService):
         message = self.get_message(configuration)
 
         try:
-            message.send()
+            self.get_mailer(configuration).send_messages([message])
             self.write_email_log()
         except AnymailRequestsAPIError as e:
             self.handle_anymail_exception(e)
 
     @staticmethod
-    def get_connection(configuration: "EmailConfiguration") -> BaseEmailBackend:
-        return mail.get_connection(
-            fail_silently=False,
-            backend=configuration.backend_name,
-            **configuration.backend_options,
-        )
+    def get_mailer(configuration: "EmailConfiguration") -> BaseEmailBackend:
+        return import_string(configuration.backend_name)(**configuration.backend_options)
 
     def get_message(self, configuration: "EmailConfiguration") -> AnymailMessage:
         return AnymailMessage(
             subject=self.subject,
             body="",
             to=[self.to],
-            connection=self.get_connection(configuration),
             from_email=configuration.from_email,
             reply_to=[configuration.reply_to],
             template_id=self.template_id,

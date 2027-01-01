@@ -18,8 +18,8 @@ def course(
     **kwargs: dict,
 ) -> Course:
     course = Course.objects.create(
-        product_name=name if name else self.faker.catch_phrase(),
-        tariff_name=tariff_name if tariff_name else "",
+        product_name=name or self.faker.catch_phrase(),
+        tariff_name=tariff_name or "",
         slug=slug if slug is not None else random_string(49),
         group=group if group is not None else self.group(),
         price=price if price is not None else self.price(),

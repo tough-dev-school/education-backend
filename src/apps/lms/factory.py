@@ -9,7 +9,7 @@ from core.test.factory import FixtureFactory, register
 def lesson(self: FixtureFactory, module: Module | None = None, **kwargs: dict) -> Lesson:
     return self.mixer.blend(
         Lesson,
-        module=module if module else self.module(),
+        module=module or self.module(),
         hidden=False,
         **kwargs,
     )
@@ -18,7 +18,7 @@ def lesson(self: FixtureFactory, module: Module | None = None, **kwargs: dict) -
 @register
 def module(self: FixtureFactory, course: Course | None = None, start_date: datetime | None = None, **kwargs: dict) -> Module:
     return Module.objects.create(
-        course=course if course else self.course(),
+        course=course or self.course(),
         hidden=False,
         start_date=start_date,
         **kwargs,

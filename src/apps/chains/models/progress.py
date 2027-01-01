@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 class ProgressQuerySet(models.QuerySet):
     def get_last_progress(self, chain: "Chain", study: Study) -> Optional["Progress"]:
-        return self.filter(study=study, message__chain=chain).order_by("-created").first()
+        return self.filter(study=study, message__chain=chain).order_by("-created").first()  # type: ignore[return-value]
 
 
 ProgressManager = models.Manager.from_queryset(ProgressQuerySet)

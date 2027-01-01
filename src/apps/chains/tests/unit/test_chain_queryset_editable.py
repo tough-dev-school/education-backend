@@ -9,7 +9,7 @@ pytestmark = [
 
 @pytest.fixture
 def get_editable():
-    return lambda: Chain.objects.editable()
+    return Chain.objects.editable
 
 
 @pytest.fixture

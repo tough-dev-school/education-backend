@@ -21,18 +21,18 @@ def order(
     bank_id: str | None = "tinkoff_bank",
     **kwargs: dict[str, Any],
 ) -> Order:
-    user = user if user else self.mixer.blend("users.User")
+    user = user or self.mixer.blend("users.User")
     price = price if price is not None else self.price()
-    course = item if item else self.course(price=price)
+    course = item or self.course(price=price)
 
     order = self.mixer.blend(
         "orders.Order",
-        slug=slug if slug else random_string(32),
+        slug=slug or random_string(32),
         course=course,
         price=price,
         bank_id=bank_id,
         user=user,
-        author=author if author else user,
+        author=author or user,
         **kwargs,
     )
 

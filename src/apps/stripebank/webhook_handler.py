@@ -46,7 +46,7 @@ class StripeWebhookHandler(BaseService):
         StripeNotification.objects.create(
             stripe_id=webhook_event.data.object["id"],
             event_type=webhook_event.type,
-            raw=webhook_event,
+            raw=webhook_event.to_dict(for_json=True),
         )
 
         if webhook_event.type not in self.safe_low_interested_event_types:
@@ -61,7 +61,7 @@ class StripeWebhookHandler(BaseService):
             event_type=webhook_event.type,
             amount=self.convert_amount(stripe_checkout_event["amount_total"]),
             payment_intent=stripe_checkout_event["payment_intent"],
-            raw=webhook_event,
+            raw=webhook_event.to_dict(for_json=True),
         )
 
     def charge_refunded(self, webhook_event: stripe.Event) -> None:
@@ -73,7 +73,7 @@ class StripeWebhookHandler(BaseService):
             event_type=webhook_event.type,
             amount=self.convert_amount(charge_refunded_event["amount_refunded"]),
             payment_intent=charge_refunded_event["payment_intent"],
-            raw=webhook_event,
+            raw=webhook_event.to_dict(for_json=True),
         )
 
     def convert_amount(self, stripe_amount: int) -> Decimal:

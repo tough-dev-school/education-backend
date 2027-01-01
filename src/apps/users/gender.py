@@ -14,7 +14,7 @@ def get_or_detect_gender(user: "User") -> Literal["male", "female"]:
         return user.gender  # type: ignore[return-value]
 
     try:
-        detected = PetrovichGenderDetector().detect(firstname=user.first_name, lastname=user.last_name)
+        detected = PetrovichGenderDetector().detect(firstname=user.first_name, lastname=user.last_name)  # type: ignore[no-untyped-call]
 
         if detected == PytrovichGender.FEMALE:
             return "female"

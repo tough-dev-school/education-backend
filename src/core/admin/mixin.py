@@ -5,6 +5,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Any, Protocol, Type
 
 from django.apps import apps
+from django.contrib.admin.options import ActionLocation
 from django.contrib.humanize.templatetags.humanize import naturalday
 from django.db import models
 from django.db.models import Field, QuerySet
@@ -81,9 +82,9 @@ class AppAdminMixin:
 
         return super().get_fieldsets(request, obj)  # type: ignore
 
-    def get_actions(self: DjangoModelAdminProtocol, request: "HttpRequest") -> dict[str, Any]:
+    def get_actions(self: DjangoModelAdminProtocol, request: "HttpRequest", action_location: ActionLocation = ActionLocation.CHANGE_LIST) -> dict[str, Any]:
         """Remove mass deletion if not defined in actions"""
-        actions = super().get_actions(request)  # type: ignore
+        actions = super().get_actions(request, action_location=action_location)  # type: ignore
         if "delete_selected" in actions and "delete_selected" not in self.actions:
             del actions["delete_selected"]
 
