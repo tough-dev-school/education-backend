@@ -78,7 +78,7 @@ class PurchaseView(APIView):
             item=item,
             data=serializer.validated_data,
             subscribe=self.should_subscribe(request),
-            raw=request.data,
+            raw=request.data,  # type: ignore[arg-type]
         )
 
         payment_link = self.get_payment_link(
@@ -128,7 +128,7 @@ class PurchaseView(APIView):
         if "subscribe" not in request.data:
             return False
 
-        subscribe = request.data["subscribe"]
+        subscribe = request.data["subscribe"]  # type: ignore[call-overload]
 
         return subscribe.lower() in ["1", "true", "yes"]
 
@@ -171,7 +171,7 @@ class ProductGroupView(ListAPIView):
     serializer_class = CourseWithPriceSerializer
     pagination_class = None
 
-    def filter_queryset(self, queryset: QuerySet[Course]) -> QuerySet[Course]:
+    def filter_queryset(self, queryset: QuerySet[Course]) -> QuerySet[Course]:  # type: ignore[override]
         queryset = super().filter_queryset(queryset)
 
         group = get_object_or_404(ProductGroup, slug=self.kwargs["slug"])

@@ -11,7 +11,7 @@ from core.api.mixins import DisablePaginationWithQueryParamMixin
 from core.viewsets import AppViewSet
 
 
-class DiplomaViewSet(DisablePaginationWithQueryParamMixin, AppViewSet):
+class DiplomaViewSet(DisablePaginationWithQueryParamMixin, AppViewSet):  # type: ignore[misc]
     queryset = Diploma.objects.for_viewset()
     lookup_field = "slug"
     serializer_class = serializers.DiplomaSerializer

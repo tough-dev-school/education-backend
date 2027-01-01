@@ -34,7 +34,7 @@ def split_names(apps, schema_editor) -> None:  # NOQA: ARG001
         product_name, tariff_name = parse_course_name(course.name)
 
         course.product_name = product_name
-        course.tariff_name = tariff_name if tariff_name else None
+        course.tariff_name = tariff_name or None
         course.save()
 
 

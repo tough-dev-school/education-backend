@@ -36,7 +36,7 @@ class UserDataMigrator(BaseService):
         ]
 
     def update_orders(self) -> None:
-        apps.get_model("orders.Order").objects.filter(user=self.source).update(
+        apps.get_model("orders.Order").objects.filter(user=self.source).update(  # type: ignore[misc]
             user=self.destination,
         )
 

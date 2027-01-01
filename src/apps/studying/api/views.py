@@ -8,7 +8,7 @@ from core.api.mixins import DisablePaginationWithQueryParamMixin
 from core.views import AuthenticatedRequest
 
 
-class PurchasedCoursesView(DisablePaginationWithQueryParamMixin, ListAPIView):
+class PurchasedCoursesView(DisablePaginationWithQueryParamMixin, ListAPIView):  # type: ignore[misc]
     """List of courses, purchased by particular user"""
 
     serializer_class = CourseSerializer

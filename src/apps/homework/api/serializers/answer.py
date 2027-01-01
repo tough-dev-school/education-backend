@@ -92,7 +92,7 @@ class AnswerTreeSerializer(AnswerSerializer):
             return None
 
         cache: dict = self._answer_descendands_cache
-        return cache.get(answer.id, None)
+        return cache.get(answer.id)
 
 
 class AnswerCreateSerializer(serializers.ModelSerializer):

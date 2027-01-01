@@ -27,7 +27,7 @@ class CrossCheckView(generics.ListAPIView):
     def get_queryset(self) -> QuerySet[AnswerCrossCheck]:
         return super().get_queryset().for_user(self.request.user)  # type: ignore[attr-defined]
 
-    def filter_queryset(self, queryset: QuerySet[AnswerCrossCheck]) -> QuerySet[AnswerCrossCheck]:
+    def filter_queryset(self, queryset: QuerySet[AnswerCrossCheck]) -> QuerySet[AnswerCrossCheck]:  # type: ignore[override]
         question_slug = self.request.GET.get("question")
 
         if question_slug is None or not is_valid_uuid(question_slug):

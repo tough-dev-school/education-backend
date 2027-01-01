@@ -14,7 +14,7 @@ def diploma(mixer, order):
 
 @pytest.fixture
 def query():
-    return lambda: Diploma.objects.filter_with_template()
+    return Diploma.objects.filter_with_template
 
 
 def test_diploma_with_template_in_query(diploma, query):

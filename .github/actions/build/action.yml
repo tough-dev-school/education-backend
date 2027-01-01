@@ -7,13 +7,13 @@ runs:
   steps:
     - name: Restore UV venv cache
       id: deps-cache
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: .venv
         key: deps-${{ hashFiles('uv.lock') }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      uses: astral-sh/setup-uv@v10.4.2
       with:
         enable-cache: true
         activate-environment: true

@@ -17,7 +17,7 @@ TEST_REPLY_TO = "Mark Z Humanizm attorney <devnull@fb.com>"
 @pytest.fixture(autouse=True)
 def _settings(settings):
     settings.DEBUG = False
-    settings.EMAIL_BACKEND = DEFAULT_BACKEND
+    settings.MAILERS = {"default": {"BACKEND": DEFAULT_BACKEND}}
     settings.DEFAULT_FROM_EMAIL = DEFAULT_FROM_EMAIL
     settings.DEFAULT_REPLY_TO = DEFAULT_REPLY_TO
     settings.PER_COURSE_EMAIL_CONFIGURATION = True
@@ -69,6 +69,6 @@ def test_custom_configuration_is_applied(owl, email_configration, test_backend):
     email_configration.backend_options = {"test": "__mocked"}
     email_configration.save()
 
-    owl.get_connection(owl.configurations[0])  # call the connection property
+    owl.get_mailer(owl.configurations[0])
 
-    test_backend.assert_called_once_with(fail_silently=False, test="__mocked")
+    test_backend.assert_called_once_with(test="__mocked")

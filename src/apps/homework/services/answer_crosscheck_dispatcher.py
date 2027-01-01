@@ -38,7 +38,7 @@ class AnswerCrossCheckDispatcher(BaseService):
 
     def get_answer_to_check(self, user: User) -> Answer | None:
         return (
-            self.get_answers_with_crosscheck_count()
+            self.get_answers_with_crosscheck_count()  # type: ignore[misc]
             .filter(id__in=self.unique_author_answers)
             .annotate(already_checking=Count("answercrosscheck", filter=Q(answercrosscheck__checker_id=user.id)))
             .exclude(already_checking__gte=1)

@@ -17,7 +17,7 @@ from core.viewsets import ReadOnlyAppViewSet
     ),
     name="retrieve",
 )
-class LessonViewSet(DisablePaginationWithQueryParamMixin, ReadOnlyAppViewSet):
+class LessonViewSet(DisablePaginationWithQueryParamMixin, ReadOnlyAppViewSet):  # type: ignore[misc]
     """List lessons, accessible to user. Better use it filtering by module"""
 
     serializer_class = LessonSerializer
@@ -40,7 +40,7 @@ class LessonViewSet(DisablePaginationWithQueryParamMixin, ReadOnlyAppViewSet):
     ),
     name="retrieve",
 )
-class ModuleViewSet(DisablePaginationWithQueryParamMixin, ReadOnlyAppViewSet):
+class ModuleViewSet(DisablePaginationWithQueryParamMixin, ReadOnlyAppViewSet):  # type: ignore[misc]
     """List modules, accessible to user. Better use it filtering by course"""
 
     serializer_class = ModuleDetailSerializer

@@ -11,7 +11,7 @@ from core.models import TimestampedModel, models
 
 class MessageQuerySet(QuerySet):
     def may_be_parent(self) -> QuerySet["Message"]:
-        return self.filter(
+        return self.filter(  # type: ignore[return-value]
             chain__sending_is_active=False,
             children__isnull=True,
         ).select_related(
@@ -20,7 +20,7 @@ class MessageQuerySet(QuerySet):
         )
 
     def not_archived(self) -> QuerySet["Message"]:
-        return self.filter(chain__archived=False)
+        return self.filter(chain__archived=False)  # type: ignore[return-value]
 
 
 MessageManager = models.Manager.from_queryset(MessageQuerySet)

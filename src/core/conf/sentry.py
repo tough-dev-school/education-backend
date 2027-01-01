@@ -3,15 +3,24 @@ from core.conf.environ import env
 SENTRY_DSN = env("SENTRY_DSN", cast=str, default="")
 
 if not env("DEBUG") and SENTRY_DSN:
+    import logging
+
     import sentry_sdk
     from sentry_sdk.integrations.celery import CeleryIntegration
     from sentry_sdk.integrations.django import DjangoIntegration
     from sentry_sdk.integrations.httpx import HttpxIntegration
+    from sentry_sdk.integrations.logging import LoggingIntegration
     from sentry_sdk.integrations.redis import RedisIntegration
 
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration(), CeleryIntegration(), RedisIntegration(), HttpxIntegration()],
+        integrations=[
+            DjangoIntegration(),
+            CeleryIntegration(),
+            RedisIntegration(),
+            HttpxIntegration(),
+            LoggingIntegration(level=None, event_level=logging.ERROR),
+        ],
         auto_session_tracking=False,
-        send_default_pii=True,
+        data_collection={"stack_frame_variables": {"mode": "denylist"}},
     )

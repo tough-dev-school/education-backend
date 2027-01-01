@@ -9,7 +9,7 @@ pytestmark = [
 
 @pytest.fixture
 def get_active():
-    return lambda: Chain.objects.active()
+    return Chain.objects.active
 
 
 def test_include_chains(get_active, chain):

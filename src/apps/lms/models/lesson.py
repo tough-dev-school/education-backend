@@ -25,14 +25,14 @@ class LessonQuerySet(QuerySet):
         )
 
     def for_user(self, user: User) -> "LessonQuerySet":
-        purchased_courses = apps.get_model("products.Course").objects.for_user(user).values_list("id", flat=True)
+        purchased_courses = apps.get_model("products.Course").objects.for_user(user).values_list("id", flat=True)  # type: ignore[attr-defined]
         return self.filter(
             module__course__in=purchased_courses,
         )
 
     def for_user_including_neighbour_courses(self, user: User) -> "LessonQuerySet":
         """The same as above, but with all courses belonging to the same product groups that user has puchased"""
-        purchased_courses = apps.get_model("products.Course").objects.for_user(user).values_list("id", flat=True)
+        purchased_courses = apps.get_model("products.Course").objects.for_user(user).values_list("id", flat=True)  # type: ignore[attr-defined]
         purchased_groups = apps.get_model("products.Course").objects.filter(pk__in=purchased_courses).values("group_id").distinct()
 
         return self.filter(

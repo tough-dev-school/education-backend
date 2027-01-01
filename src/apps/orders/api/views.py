@@ -121,14 +121,14 @@ class OrderDraftView(AnonymousAPIView):
 
     @staticmethod
     def get_course(request: Request) -> Course:
-        return Course.objects.get(slug=request.data["course"])
+        return Course.objects.get(slug=request.data["course"])  # type: ignore[call-overload]
 
     @staticmethod
     def get_promocode(request: Request) -> PromoCode | None:
-        promocode = request.data.get("promocode")
+        promocode = request.data.get("promocode")  # type: ignore[union-attr]
         if promocode is not None:
             return PromoCode.objects.get_or_nothing(name=promocode)
 
     @staticmethod
     def get_bank(request: Request) -> Type[Bank]:
-        return get_bank_or_default(desired=request.data.get("desired_bank"))
+        return get_bank_or_default(desired=request.data.get("desired_bank"))  # type: ignore[union-attr]

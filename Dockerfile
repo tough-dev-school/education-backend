@@ -4,7 +4,7 @@ ARG PYTHON_VERSION=3.14
 # Compile custom uwsgi, cuz debian's one is weird
 #
 FROM python:${PYTHON_VERSION}-slim-bookworm AS uwsgi-compile
-ENV _UWSGI_VERSION=2.0.30
+ENV _UWSGI_VERSION=2.0.31
 RUN apt-get update && apt-get --no-install-recommends install -y build-essential wget && rm -rf /var/lib/apt/lists/*
 RUN wget --progress=dot:giga -O uwsgi-${_UWSGI_VERSION}.tar.gz https://github.com/unbit/uwsgi/archive/${_UWSGI_VERSION}.tar.gz \
   && tar zxvf uwsgi-*.tar.gz \
@@ -15,7 +15,7 @@ RUN wget --progress=dot:giga -O uwsgi-${_UWSGI_VERSION}.tar.gz https://github.co
 #
 # Build poetry and export compiled dependecines as plain requirements.txt
 #
-FROM ghcr.io/astral-sh/uv:0.12.7-alpine AS deps-compile
+FROM ghcr.io/astral-sh/uv:0.14.0-alpine AS deps-compile
 
 WORKDIR /
 COPY uv.lock pyproject.toml /
@@ -42,7 +42,7 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=uwsgi-compile /uwsgi /usr/local/bin/
-RUN pip install --no-cache-dir --upgrade pip==25.2
+RUN pip install --no-cache-dir --upgrade pip==26.3.1
 COPY --from=deps-compile /requirements.txt /
 RUN pip install --no-cache-dir --root-user-action=ignore -r /requirements.txt
 
@@ -74,14 +74,14 @@ RUN echo "Built for ${RELEASE}"
 # Web worker image
 #
 FROM base AS web
-HEALTHCHECK CMD wget -q -O /dev/null http://localhost:8000/api/v2/healthchecks/db/ --header "Host: app.tough-dev.school" || exit 1
+HEALTHCHECK CMD ["sh", "-c", "wget -q -O /dev/null http://localhost:8000/api/v2/healthchecks/db/ --header \"Host: app.tough-dev.school\" || exit 1"]
 CMD ["sh", "-c", "./manage.py migrate && uwsgi --master --http :8000 --module core.wsgi --workers 2 --threads 2 --harakiri 25 --max-requests 1000 --buffer-size 8192 --log-x-forwarded-for --logformat '%(addr) - - [%(ltime)] \"%(method) %(uri) %(proto)\" %(status) %(size) \"%(referer)\" \"%(uagent)\"'"]
 
 #
 # Background processing image
 #
 FROM base AS worker
-HEALTHCHECK CMD celery -A ${CELERY_APP} inspect ping -d $QUEUE@$HOSTNAME
+HEALTHCHECK CMD ["sh", "-c", "celery -A ${CELERY_APP} inspect ping -d $QUEUE@$HOSTNAME"]
 CMD ["sh", "-c", "celery -A ${CELERY_APP} worker -Q $QUEUE -c ${CONCURENCY:-2} -n \"${QUEUE}@%h\" --max-tasks-per-child ${MAX_REQUESTS_PER_CHILD:-50} --time-limit ${TIME_LIMIT:-900} --soft-time-limit ${SOFT_TIME_LIMIT:-45}"]
 
 #

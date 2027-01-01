@@ -33,7 +33,7 @@ class QuestionForm(ModelForm):
     def get_custom_initial_data(self, question: Question) -> dict[str, str]:  # type: ignore
         lesson = Lesson.objects.filter(question=question).select_related("module").first()
         if lesson:
-            return {"lesson": lesson.pk, "module": lesson.module_id, "course": lesson.module.course_id}
+            return {"lesson": lesson.pk, "module": lesson.module_id, "course": lesson.module.course_id}  # type: ignore[dict-item]
 
         return {}
 

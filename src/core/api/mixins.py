@@ -12,7 +12,7 @@ class BaseListAPIView(Protocol):
     @property
     def request(self) -> Request: ...
 
-    def paginate_queryset(self, queryset: QuerySet | Sequence[Any]) -> None | Sequence[Any]: ...
+    def paginate_queryset(self, queryset: QuerySet | Sequence[Any]) -> Sequence[Any] | None: ...
 
 
 class DisablePaginationWithQueryParamMixin:
@@ -25,7 +25,7 @@ class DisablePaginationWithQueryParamMixin:
             "1",
         ]
 
-    def paginate_queryset(self: BaseListAPIView, queryset: QuerySet | Sequence[Any]) -> None | Sequence[Any]:
+    def paginate_queryset(self: BaseListAPIView, queryset: QuerySet | Sequence[Any]) -> Sequence[Any] | None:
         if self.pagination_disabled:
             return None
 

@@ -33,6 +33,6 @@ class EmailConfiguration(TimestampedModel):
     @property
     def backend_name(self) -> str:
         if self.backend == self.BACKEND.UNSET:
-            return settings.EMAIL_BACKEND
+            return settings.MAILERS["default"]["BACKEND"]
 
         return self.backend

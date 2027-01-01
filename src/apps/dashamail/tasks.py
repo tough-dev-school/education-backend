@@ -52,7 +52,7 @@ def directcrm_subscribe(order_id: int) -> None:
 
     subscriber = DashamailDirectCRMSubscriber(
         user=order.user,
-        product=order.course,
+        product=order.course,  # type: ignore[arg-type]
     )
 
     subscriber()

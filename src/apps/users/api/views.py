@@ -40,7 +40,7 @@ class SelfView(GenericAPIView):
             serializer.data,
             headers={
                 "X-Request-IP": self.request.META["REMOTE_ADDR"],
-                "X-Request-Country": self.request.country_code,
+                "X-Request-Country": self.request.country_code,  # type: ignore[attr-defined]
             },
         )
 
@@ -49,7 +49,7 @@ class SelfView(GenericAPIView):
         """Update user data"""
         user_updater = UserUpdater(
             user=self.get_object(),
-            user_data=request.data,
+            user_data=request.data,  # type: ignore[arg-type]
         )
 
         user = user_updater()

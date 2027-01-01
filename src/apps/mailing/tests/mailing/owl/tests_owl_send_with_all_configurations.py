@@ -32,14 +32,14 @@ def configurations(email_configuration, mocker):
 @pytest.fixture(autouse=True)
 def _settings(settings):
     settings.DEBUG = False
-    settings.EMAIL_BACKEND = DEFAULT_BACKEND
+    settings.MAILERS = {"default": {"BACKEND": DEFAULT_BACKEND}}
     settings.DEFAULT_FROM_EMAIL = DEFAULT_FROM_EMAIL
     settings.DEFAULT_REPLY_TO = DEFAULT_REPLY_TO
 
 
 @pytest.fixture
 def mocked_send(mocker):
-    return mocker.patch("anymail.message.AnymailMessage.send")
+    return mocker.patch("apps.mailing.owl.Owl.get_mailer").return_value.send_messages
 
 
 @pytest.fixture
