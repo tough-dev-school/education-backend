@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 
 from apps.tinkoff.models import DolyameNotification
+from core.test.api_client import DRFClient
 
 pytestmark = [pytest.mark.django_db]
 
@@ -40,8 +41,36 @@ def test_autocommit_is_sent(api, notification, order, respx_mock):
     api.post("/api/v2/banking/dolyame-notifications/", notification(status="wait_for_commit"), expected_status_code=200)
 
 
-@pytest.mark.xfail(strict=True, reason="Dolyame authentication temporary disabled")
-def test_permission(fake_client, notification):
-    fake_client.post("/api/v2/banking/dolyame-notifications/", notification(status="approved"), expected_status_code=401)
+@pytest.mark.parametrize("ip", ["91.194.226.1", "91.194.227.254", "91.218.132.1", "91.218.135.254", "212.233.80.1", "212.233.83.254"])
+def test_bank_networks_are_allowed(notification, ip):
+    client = DRFClient(anon=True, HTTP_X_FORWARDED_FOR=ip)
 
+    client.post("/api/v2/banking/dolyame-notifications/", notification(status="approved"), expected_status_code=200)
+
+    assert DolyameNotification.objects.count() == 1
+
+
+@pytest.mark.parametrize("status", ["approved", "completed"])
+def test_other_networks_are_refused(fake_client, notification, order, status):
+    fake_client.post("/api/v2/banking/dolyame-notifications/", notification(status=status), expected_status_code=401)
+
+    order.refresh_from_db()
+
+    assert order.paid is None
     assert not DolyameNotification.objects.exists()
+
+
+def test_refused_requests_are_reported_to_sentry(fake_client, notification, mocker):
+    capture_message = mocker.patch("sentry_sdk.capture_message")
+
+    fake_client.post("/api/v2/banking/dolyame-notifications/", notification(status="completed"), expected_status_code=401)
+
+    assert "8.8.8.8" in capture_message.call_args.args[0]
+
+
+def test_allowed_requests_are_not_reported(api, notification, mocker):
+    capture_message = mocker.patch("sentry_sdk.capture_message")
+
+    api.post("/api/v2/banking/dolyame-notifications/", notification(status="approved"), expected_status_code=200)
+
+    capture_message.assert_not_called()
