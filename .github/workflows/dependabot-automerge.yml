@@ -1,0 +1,67 @@
+---
+name: Dependabot automerge
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  automerge:
+    if: >-
+      github.repository == 'tough-dev-school/education-backend'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    concurrency:
+      group: dependabot-automerge-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      actions: write
+      checks: read
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    # Never check out the PR here, this job has write access
+    steps:
+      - name: Read update metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98  # v3.1.0
+
+      - name: Decide whether to merge
+        id: decision
+        env:
+          ECOSYSTEM: ${{ steps.metadata.outputs.package-ecosystem }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          echo "$ECOSYSTEM $UPDATE_TYPE"
+          case "$ECOSYSTEM $UPDATE_TYPE" in
+            "uv version-update:semver-minor" | "uv version-update:semver-patch" | \
+            "docker version-update:semver-minor" | "docker version-update:semver-patch")
+              echo "merge=true" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: Wait for CI
+        if: steps.decision.outputs.merge == 'true'
+        run: |
+          for _ in $(seq 30); do
+            run=$(gh run list --workflow ci.yml --event pull_request --commit "$SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run" ] && break
+            sleep 10
+          done
+          gh run watch "${run:?CI has not started}" --exit-status --interval 30 > /dev/null
+
+      - name: Merge
+        if: steps.decision.outputs.merge == 'true'
+        run: gh pr merge "$PR" --squash --match-head-commit "$SHA"
+
+      # Merges made with the built-in token do not trigger workflows
+      - name: Deploy
+        if: steps.decision.outputs.merge == 'true'
+        run: gh workflow run ci.yml --ref master
