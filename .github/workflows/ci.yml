@@ -8,12 +8,37 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      image-build-affected: ${{ steps.image-build-affected.outputs.result }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Check whether the pull request can affect the image build
+        id: image-build-affected
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          changed=$(gh api --paginate "/repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename')
+          if grep -qxE 'Dockerfile|uv\.lock|pyproject\.toml|\.dockerignore|\.github/.*|\.etc/.*|src/core/(conf|management)/.*' <<< "$changed"; then
+            echo "result=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build
         uses: ./.github/actions/build
@@ -43,10 +68,10 @@ jobs:
         env:
           POSTGRES_PASSWORD: secret
         options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+          --health-cmd "pg_isready -h 127.0.0.1"
+          --health-interval 1s
+          --health-timeout 2s
+          --health-retries 30
         ports:
           - 5432:5432
       redis:
@@ -60,21 +85,11 @@ jobs:
       - name: Build
         uses: ./.github/actions/build
 
-      - name: Install locale stuff
-        uses: awalsh128/cache-apt-pkgs-action@v2
-        with:
-          packages: locales-all gettext
-          version: 1
-
-      - name: Get number of CPU cores
-        uses: SimenB/github-actions-cpu-cores@v3.0.0
-        id: cpu-cores
-
       - name: test
         env:
           DATABASE_URL: postgres://postgres:secret@localhost:5432/postgres
           REDISCLOUD_URL: redis://localhost:6379/5
-        run: make test -e SIMULTANEOUS_TEST_JOBS=${{ steps.cpu-cores.outputs.count }}
+        run: make test
 
       - name: Publish test results
         uses: phoenix-actions/test-reporting@v16
@@ -85,7 +100,8 @@ jobs:
           reporter: java-junit
 
   build-docker-image:
-    needs: test
+    needs: [lint, test]
+    if: github.event_name != 'pull_request' || needs.lint.outputs.image-build-affected == 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
