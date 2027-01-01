@@ -1,7 +1,7 @@
 venv/
 storage/
 .vscode/
-.env
+**/.env
 .git
 tests/
 .mypy_cache/
