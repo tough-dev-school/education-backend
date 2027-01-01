@@ -7,3 +7,4 @@ tests/
 .mypy_cache/
 src/.mypy_cache/
 .pytest_cache/
+src/core/.env.ci

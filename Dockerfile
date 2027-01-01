@@ -63,7 +63,9 @@ COPY src /src
 ARG RELEASE=unset
 ENV RELEASE=$RELEASE
 
-RUN NO_CACHE=On ./manage.py compilemessages \
+# Settings need JWT keys to load, but these commands don't use them
+RUN export JWT_PRIVATE_KEY=unused JWT_PUBLIC_KEY=unused \
+  && NO_CACHE=On ./manage.py compilemessages \
   && ./manage.py collectstatic --noinput
 
 USER nobody
